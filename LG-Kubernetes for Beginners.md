@@ -1,6 +1,6 @@
 # Kubernetes for Beginners — Learner Guide
 
-**WSQ Course Code:** TGS-2025053174  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v1.0 · 5 September 2026**
+**WSQ Course Code:** TGS-2025053174  |  **Conducted by:** Tertiary Infotech Academy Pte Ltd (UEN 201200696W)  |  **Version v1.1 · 5 September 2026**
 
 ## Contents
 
@@ -110,6 +110,10 @@ Goal: The learner starts a local Kubernetes cluster with minikube, inspects ever
 
 A running single-node Kubernetes cluster plus an annotated architecture inventory of its components   (Tools: minikube, kubectl, kube-apiserver, etcd, kube-scheduler, kube-controller-manager, kubelet, kube-proxy.)
 
+![Figure 1: the Bootstrap a Kubernetes Cluster and Explore the Architecture workflow — the first five stages and the verification criterion.](courseware/assets/lab-01-workflow.png)
+
+*Figure 1: the Bootstrap a Kubernetes Cluster and Explore the Architecture workflow — the first five stages and the verification criterion.*
+
 **Step-by-step**
 
 1. Confirm the tooling is installed and check the client version
@@ -191,6 +195,10 @@ Goal: The learner drives the Kubernetes API through kubectl and through raw HTTP
 **What you'll build**
 
 A namespace and Pod created declaratively, plus a raw API call transcript showing the same objects   (Tools: kubectl, kube-apiserver, kubectl proxy, YAML manifests, API groups and versions.)
+
+![Figure 2: the Work with the Kubernetes API and kubectl workflow — the first five stages and the verification criterion.](courseware/assets/lab-02-workflow.png)
+
+*Figure 2: the Work with the Kubernetes API and kubectl workflow — the first five stages and the verification criterion.*
 
 **Step-by-step**
 
@@ -274,6 +282,10 @@ Goal: The learner deploys the sample store-front application, scales it, breaks 
 
 A 3-replica Deployment that survives Pod deletion, plus a completed rolling update and rollback   (Tools: Deployment, ReplicaSet, Pod, kubectl scale, kubectl rollout, labels and selectors.)
 
+![Figure 3: the Deploy and Manage Pods, ReplicaSets and Deployments workflow — the first five stages and the verification criterion.](courseware/assets/lab-03-workflow.png)
+
+*Figure 3: the Deploy and Manage Pods, ReplicaSets and Deployments workflow — the first five stages and the verification criterion.*
+
 **Step-by-step**
 
 1. Load the mock product catalogue the application will serve
@@ -355,6 +367,10 @@ Goal: The learner works through the scheduler's filter-and-score decision: setti
 **What you'll build**
 
 A set of Pods demonstrating successful placement, a deliberate Pending Pod, and a toleration that restores scheduling   (Tools: kube-scheduler, resource requests and limits, nodeSelector, taints and tolerations, node affinity, pod anti-affinity.)
+
+![Figure 4: the Control Pod Scheduling with Requests, Taints and Affinity workflow — the first five stages and the verification criterion.](courseware/assets/lab-04-workflow.png)
+
+*Figure 4: the Control Pod Scheduling with Requests, Taints and Affinity workflow — the first five stages and the verification criterion.*
 
 **Step-by-step**
 
@@ -456,6 +472,10 @@ Goal: The learner containerises the sample inventory API, inspects the resulting
 
 A tagged OCI image of the inventory API, running locally and loaded into the cluster   (Tools: Docker, OCI image spec, containerd, CRI, crictl, image layers and registries.)
 
+![Figure 5: the Build and Run Containers with Docker and the OCI Standard workflow — the first five stages and the verification criterion.](courseware/assets/lab-05-workflow.png)
+
+*Figure 5: the Build and Run Containers with Docker and the OCI Standard workflow — the first five stages and the verification criterion.*
+
 **Step-by-step**
 
 1. Review the multi-stage Dockerfile and note why the runtime stage is slim
@@ -537,6 +557,10 @@ Goal: The learner deploys the inventory API, fronts it with a ClusterIP Service,
 **What you'll build**
 
 An internally discoverable ClusterIP Service and an externally reachable Ingress route   (Tools: Service (ClusterIP/NodePort/LoadBalancer), CoreDNS, Endpoints, Ingress, ingress-nginx, CNI.)
+
+![Figure 6: the Expose Applications with Services and Ingress workflow — the first five stages and the verification criterion.](courseware/assets/lab-06-workflow.png)
+
+*Figure 6: the Expose Applications with Services and Ingress workflow — the first five stages and the verification criterion.*
 
 **Step-by-step**
 
@@ -620,6 +644,10 @@ Goal: The learner creates a least-privilege ServiceAccount bound to a namespaced
 
 A least-privilege ServiceAccount, a mounted Secret, and a default-deny network posture with one allowed path   (Tools: RBAC (Role, RoleBinding), ServiceAccount, Secret, NetworkPolicy, Pod Security Standards.)
 
+![Figure 7: the Secure the Cluster with RBAC, Secrets and NetworkPolicy workflow — the first five stages and the verification criterion.](courseware/assets/lab-07-workflow.png)
+
+*Figure 7: the Secure the Cluster with RBAC, Secrets and NetworkPolicy workflow — the first five stages and the verification criterion.*
+
 **Step-by-step**
 
 1. Create a dedicated ServiceAccount for the application
@@ -701,6 +729,10 @@ Goal: The learner provisions storage dynamically through a StorageClass, proves 
 **What you'll build**
 
 A dynamically provisioned PVC whose data survives Pod deletion, plus a 3-replica StatefulSet with stable storage   (Tools: PersistentVolume, PersistentVolumeClaim, StorageClass, CSI, StatefulSet, headless Service, service mesh concepts.)
+
+![Figure 8: the Persist Data with PersistentVolumes, StatefulSets and Storage Classes workflow — the first five stages and the verification criterion.](courseware/assets/lab-08-workflow.png)
+
+*Figure 8: the Persist Data with PersistentVolumes, StatefulSets and Storage Classes workflow — the first five stages and the verification criterion.*
 
 **Step-by-step**
 
@@ -802,6 +834,10 @@ Goal: The learner enables the metrics pipeline, deploys a CPU-bound service with
 
 A working HPA that scales a Deployment from 1 to 10 replicas under load and back down again   (Tools: HorizontalPodAutoscaler, metrics-server, resource requests, Deployment, Cluster Autoscaler concepts.)
 
+![Figure 9: the Autoscale Workloads with the Horizontal Pod Autoscaler workflow — the first five stages and the verification criterion.](courseware/assets/lab-09-workflow.png)
+
+*Figure 9: the Autoscale Workloads with the Horizontal Pod Autoscaler workflow — the first five stages and the verification criterion.*
+
 **Step-by-step**
 
 1. Enable the metrics pipeline the HPA reads from
@@ -884,6 +920,10 @@ Goal: The learner deploys a three-tier application, configures liveness, readine
 
 A three-tier application with health probes and a PodDisruptionBudget, plus a documented blueprint   (Tools: liveness/readiness/startup probes, PodDisruptionBudget, Deployment, Service, resource limits.)
 
+![Figure 10: the Build Resilience with Probes, Disruption Budgets and Multi-Tier Architecture workflow — the first five stages and the verification criterion.](courseware/assets/lab-10-workflow.png)
+
+*Figure 10: the Build Resilience with Probes, Disruption Budgets and Multi-Tier Architecture workflow — the first five stages and the verification criterion.*
+
 **Step-by-step**
 
 1. Deploy the three tiers of the application
@@ -965,6 +1005,10 @@ Goal: The learner examines the open standards that keep Kubernetes portable — 
 **What you'll build**
 
 A standards-and-projects selection matrix justifying each component of the blueprint   (Tools: CNCF landscape, OCI, CRI, CNI, CSI, Knative and KEDA concepts, ConfigMap, scale-to-zero.)
+
+![Figure 11: the Explore Serverless, Open Standards and the CNCF Landscape workflow — the first five stages and the verification criterion.](courseware/assets/lab-11-workflow.png)
+
+*Figure 11: the Explore Serverless, Open Standards and the CNCF Landscape workflow — the first five stages and the verification criterion.*
 
 **Step-by-step**
 
@@ -1066,6 +1110,10 @@ Goal: The learner deploys Prometheus into the cluster, exposes an application /m
 
 A running Prometheus scraping a custom application exporter, queried with PromQL   (Tools: Prometheus, exporters, /metrics endpoint, PromQL, ServiceMonitor concepts, counters/gauges/histograms.)
 
+![Figure 12: the Instrument and Collect Metrics with Prometheus workflow — the first five stages and the verification criterion.](courseware/assets/lab-12-workflow.png)
+
+*Figure 12: the Instrument and Collect Metrics with Prometheus workflow — the first five stages and the verification criterion.*
+
 **Step-by-step**
 
 1. Review the mock metrics payload and identify each metric type
@@ -1147,6 +1195,10 @@ Goal: The learner builds the four golden signals for the order service, writes a
 **What you'll build**
 
 A golden-signals dashboard specification, a firing alert rule, and a costed right-sizing recommendation   (Tools: Prometheus alerting rules, golden signals, kubectl top, resource requests, FinOps right-sizing.)
+
+![Figure 13: the Apply the Golden Signals, Alerting and Cost Management workflow — the first five stages and the verification criterion.](courseware/assets/lab-13-workflow.png)
+
+*Figure 13: the Apply the Golden Signals, Alerting and Cost Management workflow — the first five stages and the verification criterion.*
 
 **Step-by-step**
 
@@ -1248,6 +1300,10 @@ Goal: The learner tunes a Deployment's rolling-update strategy, releases a new v
 
 A verified zero-downtime rolling update, a recovered failed rollout, and a working canary split   (Tools: Deployment strategy, maxSurge/maxUnavailable, readiness probes, kubectl rollout, canary via replica weighting.)
 
+![Figure 14: the Perform Zero-Downtime Rolling Updates and Canary Releases workflow — the first five stages and the verification criterion.](courseware/assets/lab-14-workflow.png)
+
+*Figure 14: the Perform Zero-Downtime Rolling Updates and Canary Releases workflow — the first five stages and the verification criterion.*
+
 **Step-by-step**
 
 1. Deploy version 1 and review its rolling-update strategy
@@ -1330,6 +1386,10 @@ Goal: The learner packages the application as a Helm chart with environment-spec
 
 An installed and upgraded Helm release plus equivalent dev and prod Kustomize overlays   (Tools: Helm (chart, values, release, upgrade, rollback), Kustomize (base, overlays, patches), kubectl apply -k.)
 
+![Figure 15: the Package Applications with Helm and Kustomize workflow — the first five stages and the verification criterion.](courseware/assets/lab-15-workflow.png)
+
+*Figure 15: the Package Applications with Helm and Kustomize workflow — the first five stages and the verification criterion.*
+
 **Step-by-step**
 
 1. Review the chart structure and where values are substituted
@@ -1411,6 +1471,10 @@ Goal: The learner models the GitOps reconciliation loop with a Git-backed manife
 **What you'll build**
 
 A reconciling GitOps repository that self-corrects drift, plus a completed system review report   (Tools: GitOps, Argo CD / Flux concepts, Git, CI/CD pipeline, reconciliation loop, SLOs, system review.)
+
+![Figure 16: the Automate Delivery with GitOps and CI/CD, and Conduct a System Review workflow — the first five stages and the verification criterion.](courseware/assets/lab-16-workflow.png)
+
+*Figure 16: the Automate Delivery with GitOps and CI/CD, and Conduct a System Review workflow — the first five stages and the verification criterion.*
 
 **Step-by-step**
 

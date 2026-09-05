@@ -20,3 +20,6 @@ __pycache__/
 
 # Playwright
 .playwright-mcp/
+
+# Drive push record (internal folder link)
+.env

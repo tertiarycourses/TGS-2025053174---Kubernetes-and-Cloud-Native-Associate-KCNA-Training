@@ -83,9 +83,11 @@ Every lab lives in **its own folder** under [`labs/`](labs/), containing the YAM
 ```
 .
 ├── courseware/                  # Generated artifacts (PPT, LP, LG + PDFs)
-│   ├── Kubernetes for Beginners-v1.0.pptx / .pdf
+│   ├── Kubernetes for Beginners-v1.1.pptx / .pdf
 │   ├── LP-Kubernetes for Beginners.docx / .pdf
-│   └── LG-Kubernetes for Beginners.docx / .pdf
+│   ├── LG-Kubernetes for Beginners.docx / .pdf
+│   ├── assets/                  # Per-lab workflow figures used by the Learner Guide
+│   └── archive/                 # Superseded versions (never deleted)
 ├── LG-Kubernetes for Beginners.md   # Markdown mirror of the Learner Guide
 ├── labs/                        # 16 lab folders — one per lab
 │   ├── lab-01-bootstrap-a-kubernetes-cluster-and/

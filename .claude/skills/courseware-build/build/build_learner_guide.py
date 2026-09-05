@@ -10,7 +10,7 @@ the slide deck, Lesson Plan and labs.
 """
 import os, sys
 from docx import Document
-from docx.shared import Pt, RGBColor
+from docx.shared import Pt, RGBColor, Inches
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
@@ -41,6 +41,7 @@ def steps(xs): B.append(("steps",xs))
 def code(t): B.append(("code",t))
 def note(t): B.append(("note",t))
 def rule(): B.append(("rule",))
+def figure(path,caption): B.append(("figure",path,caption))
 
 # ---------------- content ----------------
 h1("Introduction")
@@ -99,6 +100,9 @@ for t in C.TOPICS:
         p(f"Goal: {a['desc']}")
         h3("What you'll build")
         p(a["build"]+f"   (Tools: {a['services']}.)")
+        _fig=os.path.join(REPO,"courseware","assets",f"lab-{a['num']:02d}-workflow.png")
+        if os.path.exists(_fig):
+            figure(_fig, f"Figure {a['num']}: the {a['title']} workflow — the first five stages and the verification criterion.")
         h3("Step-by-step")
         st=[]
         for i,(instr,cmd) in enumerate(a["steps"],1):
@@ -213,6 +217,9 @@ def render_md():
         elif kind=="h3": out+=[f"**{rest[0]}**",""]
         elif kind=="p": out+=[rest[0],""]
         elif kind=="bullets": out+=[f"- {x}" for x in rest[0]]+[""]
+        elif kind=="figure":
+            out.append(f"![{rest[1]}](courseware/assets/{os.path.basename(rest[0])})\n")
+            out.append(f"*{rest[1]}*\n")
         elif kind=="steps":
             for i,(instr,cmd) in enumerate(rest[0],1):
                 out.append(f"{i}. {instr}")
@@ -240,8 +247,12 @@ prodoc.add_cover_page(doc,"LEARNER GUIDE",C.TITLE,C.VERSION.lstrip("v"),
                       org_logo=os.path.join(ASSETS,"tertiary-infotech-logo.png"),
                       course_logo=None, course_code=C.COURSE_CODE)
 prodoc.add_version_control(doc,[
- ("1.0",C.VERSION_DATE,"Initial release — CompTIA PenTest+ (PT0-003) Learner Guide covering all 35 labs.",C.TRAINER),
- (C.VERSION.lstrip("v"),C.VERSION_DATE,"Added Lab 12 (Wireshark/tcpdump traffic analysis) and Lab 21 (Netcat/Socat shells) — now 37 labs; added an Exam Focus section on testing frameworks, scan types (SAST/DAST/IAST/SCA) and specialized systems (mobile/IoT/OT/AI) for full PT0-003 domain alignment.",C.TRAINER),
+ ("1.0","5 September 2026",
+  f"Initial release — {C.TITLE} ({C.COURSE_CODE}) Learner Guide covering all {len(ACT)} labs across five topics.",
+  C.TRAINER),
+ (C.VERSION.lstrip("v"),C.VERSION_DATE,
+  "Revision following the courseware-qa audit: corrected the version-control record, replaced the lab troubleshooting guidance with Kubernetes triage, fixed slide and card text overflow, added slide numbers to the lesson plan, restarted step numbering per lab, and added a workflow figure to every lab.",
+  C.TRAINER),
 ])
 prodoc.add_toc(doc)
 
@@ -259,9 +270,23 @@ for kind,*rest in B:
     elif kind=="bullets":
         for x in rest[0]: doc.add_paragraph(x,style="List Bullet")
     elif kind=="steps":
+        # Explicit numbering (NOT the "List Number" style, which continues across the
+        # whole document) so the steps restart at 1 for every lab.
         for i,(instr,cmd) in enumerate(rest[0],1):
-            para=doc.add_paragraph(style="List Number"); para.add_run(instr)
+            para=doc.add_paragraph()
+            para.paragraph_format.left_indent=Pt(18)
+            para.paragraph_format.first_line_indent=Pt(-18)
+            r=para.add_run(f"{i}.  "); r.bold=True
+            para.add_run(instr)
             if cmd: code_para(cmd)
+    elif kind=="figure":
+        try:
+            doc.add_picture(rest[0], width=Inches(6.3))
+            doc.paragraphs[-1].alignment=WD_ALIGN_PARAGRAPH.CENTER
+            cap=doc.add_paragraph(); cap.alignment=WD_ALIGN_PARAGRAPH.CENTER
+            cr=cap.add_run(rest[1]); cr.italic=True; cr.font.size=Pt(9); cr.font.color.rgb=GREY
+        except Exception:
+            pass
     elif kind=="code": code_para(rest[0])
     elif kind=="note":
         para=doc.add_paragraph(); r=para.add_run("Note: "); r.bold=True; r.font.color.rgb=BRAND

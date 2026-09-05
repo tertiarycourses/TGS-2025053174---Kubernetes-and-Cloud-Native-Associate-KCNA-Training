@@ -296,8 +296,14 @@ def cards3(title,cards,kicker):
     for i,c in enumerate(cards[:3]):
         x=xs[i]; col=c[0]
         rect(s,x,Inches(1.95),Inches(3.65),Inches(4.7),LIGHT); rect(s,x,Inches(1.95),Inches(3.65),Inches(0.12),col)
-        txt(s,x+Inches(0.25),Inches(2.2),Inches(3.2),Inches(0.6),[[(c[1],19,col,True)]])
-        bullets(s,x+Inches(0.25),Inches(2.95),Inches(3.2),Inches(3.4),c[2],size=14,mcolor=col,gap=9)
+        # Heading font steps down (and the bullet band moves down) so a long card
+        # title cannot overlap the first bullet.
+        hsz=19 if len(c[1])<=22 else (16 if len(c[1])<=32 else 14)
+        hlines=1 if len(c[1])<=22 else 2
+        hh=Inches(0.6) if hlines==1 else Inches(0.92)
+        by=Inches(2.95) if hlines==1 else Inches(3.22)
+        txt(s,x+Inches(0.25),Inches(2.2),Inches(3.2),hh,[[(c[1],hsz,col,True)]])
+        bullets(s,x+Inches(0.25),by,Inches(3.2),Inches(6.55)-by,c[2],size=14,mcolor=col,gap=9)
     footer(s); return s
 def big_statement(line1,line2,kicker,color=BLUE):
     s=slide(); rect(s,0,0,SW,SH,WHITE); rect(s,0,0,Inches(0.28),SH,color)
@@ -325,8 +331,17 @@ def tile_grid(title,items,kicker=None,cols=2,size=15,icons=None,accent=BLUE):
         txt(s,x+Inches(0.28),int(y+ch/2-bd/2),bd,bd,[[(ic,19,WHITE,True)]],align=PP_ALIGN.CENTER,anchor=MSO_ANCHOR.MIDDLE)
         tx=x+Inches(1.08); tw=cw-Inches(1.32)
         if isinstance(it,tuple):
-            txt(s,tx,int(y+Inches(0.14)),tw,int(ch-Inches(0.2)),
-                [[(it[0],size+2,INK,True)],[(it[1],size-2,GREY,False)]],anchor=MSO_ANCHOR.MIDDLE,space=3)
+            # Auto-fit: estimate how many lines the caption needs in this tile and
+            # step the font down so it cannot overrun the tile border.
+            cap=it[1]; csz=size-2
+            cpl=max(18,int(tw/Inches(1.0)*11))          # chars per line at csz
+            avail=int(ch-Inches(0.2))
+            while csz>8:
+                lines=max(1,-(-len(cap)//cpl))+1        # +1 for the bold heading line
+                if lines*Pt(csz*1.5) <= avail: break
+                csz-=1; cpl=max(18,int(tw/Inches(1.0)*(11*(size-2)/max(csz,1))))
+            txt(s,tx,int(y+Inches(0.14)),tw,avail,
+                [[(it[0],size+2,INK,True)],[(cap,csz,GREY,False)]],anchor=MSO_ANCHOR.MIDDLE,space=3)
         else:
             txt(s,tx,int(y+Inches(0.1)),tw,int(ch-Inches(0.16)),[[(it,size,INK,False)]],anchor=MSO_ANCHOR.MIDDLE)
     footer(s); return s
@@ -366,13 +381,15 @@ def process_map(title,stages,kicker=None,color=BLUE,synthesis=None,animate=True)
         # label sits in its own fixed band; the caption gets a single line beneath it
         lbl=_ellipsis(lbl,44)
         lsz=13 if len(lbl)<=28 else (12 if len(lbl)<=38 else 11)
-        txt(s,x+Inches(0.14),int(y+Inches(1.06)),cw-Inches(0.28),Inches(0.94),
+        txt(s,x+Inches(0.14),int(y+Inches(1.02)),cw-Inches(0.28),Inches(0.82),
             [[(lbl,lsz,INK,True)]],align=PP_ALIGN.CENTER,anchor=MSO_ANCHOR.MIDDLE,space=0)
         if detail:
-            # ONE line only, sized to the card — a 2-line caption overflows the card bottom
-            det=_ellipsis(detail,26)
-            txt(s,x+Inches(0.1),int(y+ch-Inches(0.52)),cw-Inches(0.2),Inches(0.38),
-                [[(det,9,GREY,False)]],align=PP_ALIGN.CENTER,anchor=MSO_ANCHOR.MIDDLE,space=0)
+            # TWO-line caption band, anchored to the card bottom. Sized so the longest
+            # real caption renders in full rather than being clipped mid-sentence.
+            det=_ellipsis(detail,52)
+            dsz=9 if len(det)<=34 else 8
+            txt(s,x+Inches(0.08),int(y+ch-Inches(0.86)),cw-Inches(0.16),Inches(0.74),
+                [[(det,dsz,GREY,False)]],align=PP_ALIGN.CENTER,anchor=MSO_ANCHOR.MIDDLE,space=0)
         spids.append(box.shape_id)
         if i<n-1:   # REAL connector in the gap, with an arrowhead
             cy=int(y+ch/2)
@@ -587,7 +604,9 @@ def activity_overview(tag,title,desc,build,services,kicker,objective=None,test=N
     for (col,lbl,body),x in zip(tiles,xs):
         rect(s,x,Inches(3.8),tw,Inches(2.05),LIGHT); rect(s,x,Inches(3.8),tw,Inches(0.1),col)
         txt(s,x+Inches(0.24),Inches(3.98),tw-Inches(0.45),Inches(0.34),[[(lbl,11,col,True)]])
-        txt(s,x+Inches(0.24),Inches(4.34),tw-Inches(0.45),Inches(1.4),[[(body,12,INK,False)]])
+        bsz=12
+        while bsz>7 and (-(-len(body)//48))*Pt(bsz*1.45) > Inches(1.4): bsz-=1
+        txt(s,x+Inches(0.24),Inches(4.34),tw-Inches(0.45),Inches(1.4),[[(body,bsz,INK,False)]])
     footer(s); return s
 def step_slide(kicker,act_title,n,total,text,cmd=""):
     s=head(slide(),act_title,kicker,TEAL)
@@ -608,10 +627,13 @@ def test_slide(act_title,text,kicker,troubleshoot=None):
     rect(s,Inches(0.85),Inches(1.95),Inches(0.11),Inches(2.15),GREEN)
     txt(s,Inches(1.2),Inches(2.12),Inches(11),Inches(0.44),[[("✅  Expected result",17,GREEN,True)]])
     txt(s,Inches(1.2),Inches(2.62),Inches(11.0),Inches(1.35),[[(text,15,INK,False)]])
+    # Generic Kubernetes triage — correct for every lab in this course. A lab may
+    # override it by passing troubleshoot=[...]; the fallback must never carry
+    # content from another course.
     tb=troubleshoot or [
-        ("Nothing happens","Check the .env file is in the labs folder and the key has no quotes or spaces."),
-        ("Auth or 401 error","Re-copy the API key from AI Studio; confirm GOOGLE_GENAI_USE_VERTEXAI=0."),
-        ("ModuleNotFoundError","Run uv sync again, and prefix commands with uv run so the venv is used."),
+        ("Pod stuck in Pending","No node can satisfy it. Read the FailedScheduling event: kubectl describe pod <pod> -n kcna-lab."),
+        ("ImagePullBackOff","The image name or tag is wrong, or it was never side-loaded: minikube image load <image>."),
+        ("CrashLoopBackOff","The container starts then exits. Read why: kubectl logs <pod> -n kcna-lab --previous."),
     ]
     txt(s,Inches(0.85),Inches(4.32),Inches(11.63),Inches(0.34),
         [[("IF IT DOESN'T WORK",11,AMBER,True)]])
@@ -677,23 +699,23 @@ tile_grid("Skills Framework Alignment",[
  ("K6 / K4", "Technical blueprint design and construction; steps for developing solution architecture."),
  ("K7 · A1–A6", "Interactions among IT components; develop, blueprint, demonstrate and review solutions.")],
  kicker="SKILLS FRAMEWORK  ·  TSC",cols=2,size=14,accent=VIOLET)
-two_col("Lesson Plan — 3 Days, 8 hours/day",[
- (f"Day 1 — {C.DAY_THEMES[1]}",0),
- ("Digital Attendance (AM) · Introductions · Learning Outcomes",1),
- ("Topic 1: Kubernetes Fundamentals and Architecture (Labs 1–4)",1),
- ("Lunch Break · Digital Attendance (PM)",1),
- ("Topic 1 continues · Scheduling and workload resources",1),
- (f"Day 2 — {C.DAY_THEMES[2]}",0),
- ("Topic 2: Container Orchestration and Operations (Labs 5–8)",1),
- ("Topic 3: Cloud Native Architecture and Scalability begins (Lab 9)",1)],
- [(f"Day 3 — {C.DAY_THEMES[3]}",0),
- ("Topic 3 continues (Labs 10–11)",1),
- ("Topic 4: Monitoring and Observability (Labs 12–13)",1),
- ("Topic 5: Application Deployment and Management (Labs 14–16)",1),
- ("Course recap · Briefing for Assessment",1),
- ("TRAQOM Survey · Digital Attendance (Assessment)",1),
- ("Final Assessment — WA (1 hr) + PP (1 hr)",1)],
- kicker="SCHEDULE",lhead="Days 1–2",rhead="Day 3")
+cards3("Lesson Plan — 3 Days, 8 Hours per Day",[
+ (BLUE,"Day 1 — Fundamentals",[
+   "Digital attendance (AM) · introductions · learning outcomes",
+   "Topic 1: Kubernetes Fundamentals and Architecture",
+   "Labs 1–2 · cluster, architecture and the API",
+   "Labs 3–4 · workloads and scheduling"]),
+ (TEAL,"Day 2 — Orchestration",[
+   "Topic 2: Container Orchestration and Operations",
+   "Labs 5–6 · images, Services and Ingress",
+   "Labs 7–8 · security and storage",
+   "Topic 3 begins · Lab 9 autoscaling"]),
+ (VIOLET,"Day 3 — Delivery & Assessment",[
+   "Topic 3: Labs 10–11 · resilience and standards",
+   "Topic 4: Labs 12–13 · Prometheus and golden signals",
+   "Topic 5: Labs 14–16 · delivery and GitOps",
+   "Briefing · TRAQOM · WA (1 hr) + PP (1 hr)"])],
+ kicker="SCHEDULE")
 tile_grid("Learning Outcomes",[
  ("LO1 · Kubernetes proof of concept","Develop an architectural proof of concept for Kubernetes architecture and components."),
  ("LO2 · Solution architecture","Develop solution architecture by applying container orchestration tools, techniques and system modelling methods."),
@@ -1065,11 +1087,14 @@ tile_grid("Continue Your Learning",[
  kicker="NEXT STEPS",cols=2,size=14)
 tile_grid("Recommended Courses",[(rc,"") for rc in C.RECOMMENDED_COURSES],
  kicker="CONTINUE WITH TERTIARY INFOTECH",cols=1,size=15)
-content("Support",[
- "If you have any enquiries during or after the class, you can contact us below.",
- "Email: enquiry@tertiaryinfotech.com","Tel: +65 6100 0613",
- "Website: www.tertiarycourses.com.sg","LMS / TMS: https://lms-tms.tertiaryinfotech.com",
- "Course page: " + C.COURSE_URL],kicker="WE'RE HERE TO HELP")
+tile_grid("Support",[
+ ("Email","enquiry@tertiaryinfotech.com"),
+ ("Telephone","+65 6100 0613"),
+ ("Website","www.tertiarycourses.com.sg"),
+ ("LMS / TMS","https://lms-tms.tertiaryinfotech.com"),
+ ("Course page",C.COURSE_URL),
+ ("Practice exam","https://exams.tertiaryinfotech.com")],
+ kicker="WE'RE HERE TO HELP",cols=2,size=14)
 tile_grid("Assessment",[
  ("Written Assessment (SAQ)","1 hour · open book · short-answer knowledge questions across Topics 1–5."),
  ("Practical Performance (PP)","1 hour · open book · hands-on Kubernetes tasks drawn from the labs."),
