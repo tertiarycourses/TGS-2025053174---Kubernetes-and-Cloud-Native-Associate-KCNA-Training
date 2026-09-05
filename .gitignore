@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+
+# WSQ assessment materials (confidential — never pushed)
+/assessment/
+/assessment\ /
+
+# Distribution archives (rebuildable — never pushed to GitHub)
+*.zip
+
+# Source material the project was derived from — not ours to republish.
+**/reference/
+# ...but keep reference implementations shipped inside skills (build engines)
+!.claude/skills/**/reference/
+!.claude/skills/**/reference/**
+
+# Playwright
+.playwright-mcp/

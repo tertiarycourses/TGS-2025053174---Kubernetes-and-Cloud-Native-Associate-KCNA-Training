@@ -1,0 +1,111 @@
+"""
+Topic 1 — Kubernetes Fundamentals and Architecture (LU1 / LO1, KCNA 46%).
+
+Each lab has its own folder under labs/lab-NN-<slug>/ carrying the YAML manifests
+and mock data listed in `files`, so learners run everything from real artifacts.
+"""
+
+DOMAIN1 = [
+    dict(
+        num=1, topic=1,
+        title="Bootstrap a Kubernetes Cluster and Explore the Architecture",
+        objective="Explain the Kubernetes control-plane and node components and verify each one in a running cluster.",
+        desc="The learner starts a local Kubernetes cluster with minikube, inspects every control-plane and node component, and maps what they observe onto the reference architecture diagram used in the proof of concept.",
+        build="A running single-node Kubernetes cluster plus an annotated architecture inventory of its components",
+        services="minikube, kubectl, kube-apiserver, etcd, kube-scheduler, kube-controller-manager, kubelet, kube-proxy",
+        files=[
+            ("architecture-inventory.md", "Worksheet: record each component, where it runs and what it does."),
+            ("cluster-info.sh", "Helper script that dumps the component inventory in one pass."),
+        ],
+        steps=[
+            ("Confirm the tooling is installed and check the client version", "kubectl version --client && minikube version"),
+            ("Start a single-node cluster with a known Kubernetes version", "minikube start --nodes=1 --cpus=2 --memory=4096 --kubernetes-version=v1.31.0"),
+            ("Verify the node is Ready and inspect its capacity and conditions", "kubectl get nodes -o wide && kubectl describe node minikube | head -40"),
+            ("List the control-plane components — they run as static Pods in kube-system", "kubectl get pods -n kube-system -o wide"),
+            ("Confirm the API server is the single front door and check cluster health", "kubectl cluster-info && kubectl get --raw='/readyz?verbose' | head -20"),
+            ("Inspect the etcd static Pod manifest to see how the datastore is configured", "kubectl -n kube-system describe pod -l component=etcd | head -30"),
+            ("Watch the scheduler and controller-manager leader election in the logs", "kubectl -n kube-system logs -l component=kube-scheduler --tail=20"),
+            ("Inspect kubelet on the node — the agent that actually starts containers", "minikube ssh -- 'sudo systemctl status kubelet --no-pager | head -15'"),
+            ("List every API resource the cluster serves, grouped by API group", "kubectl api-resources --sort-by=name | head -40"),
+            ("Complete architecture-inventory.md, recording each component and its role", "bash cluster-info.sh > my-cluster-inventory.txt"),
+        ],
+        test="kubectl get nodes shows STATUS=Ready, kubectl get pods -n kube-system shows kube-apiserver, etcd, kube-scheduler, kube-controller-manager and kube-proxy all Running, and your architecture-inventory.md names the role of each.",
+    ),
+    dict(
+        num=2, topic=1,
+        title="Work with the Kubernetes API and kubectl",
+        objective="Use the declarative Kubernetes API to create, inspect and delete objects, and read the API directly.",
+        desc="The learner drives the Kubernetes API through kubectl and through raw HTTP, comparing imperative and declarative object management, and reads the anatomy of an API object — apiVersion, kind, metadata, spec and status.",
+        build="A namespace and Pod created declaratively, plus a raw API call transcript showing the same objects",
+        services="kubectl, kube-apiserver, kubectl proxy, YAML manifests, API groups and versions",
+        files=[
+            ("namespace.yaml", "The kcna-lab namespace used by every later lab."),
+            ("pod-nginx.yaml", "A minimal Pod manifest showing apiVersion/kind/metadata/spec."),
+        ],
+        steps=[
+            ("Read the anatomy of an object with explain, field by field", "kubectl explain pod.spec.containers --recursive | head -30"),
+            ("Create the working namespace declaratively from the manifest", "kubectl apply -f namespace.yaml"),
+            ("Create a Pod declaratively and watch it move through its phases", "kubectl apply -f pod-nginx.yaml && kubectl get pod -n kcna-lab -w --timeout=60s"),
+            ("Read back the live object, including the status the controllers wrote", "kubectl get pod nginx -n kcna-lab -o yaml | head -40"),
+            ("Compare the imperative equivalent, using --dry-run to see the generated object", "kubectl run temp --image=nginx:1.27 --dry-run=client -o yaml"),
+            ("Open a local proxy to the API server and call the REST endpoint directly", "kubectl proxy --port=8001 &"),
+            ("Query the same Pod over raw HTTP to prove kubectl is only an API client", "curl -s http://127.0.0.1:8001/api/v1/namespaces/kcna-lab/pods/nginx | head -30"),
+            ("Inspect the API groups and versions the server exposes", "curl -s http://127.0.0.1:8001/apis | head -30"),
+            ("Use a label selector and JSONPath to extract just the fields you need", "kubectl get pods -n kcna-lab -l app=nginx -o jsonpath='{.items[*].status.podIP}'"),
+            ("Clean up the proxy process when you are finished", "kill %1"),
+        ],
+        test="curl against /api/v1/namespaces/kcna-lab/pods/nginx returns the same object that kubectl get pod prints, confirming kubectl is only a client of the API server.",
+    ),
+    dict(
+        num=3, topic=1,
+        title="Deploy and Manage Pods, ReplicaSets and Deployments",
+        objective="Build the core workload resources and explain how a Deployment manages ReplicaSets which manage Pods.",
+        desc="The learner deploys the sample store-front application, scales it, breaks it deliberately to observe self-healing, then performs a rolling update and a rollback to see the Deployment/ReplicaSet/Pod ownership chain in action.",
+        build="A 3-replica Deployment that survives Pod deletion, plus a completed rolling update and rollback",
+        services="Deployment, ReplicaSet, Pod, kubectl scale, kubectl rollout, labels and selectors",
+        files=[
+            ("deployment-storefront.yaml", "3-replica Deployment of the sample store-front app."),
+            ("configmap-catalog.yaml", "Mock product catalogue (10 products) served by the app."),
+        ],
+        steps=[
+            ("Load the mock product catalogue the application will serve", "kubectl apply -f configmap-catalog.yaml"),
+            ("Deploy the store-front application with three replicas", "kubectl apply -f deployment-storefront.yaml"),
+            ("Observe the ownership chain: Deployment owns ReplicaSet owns Pods", "kubectl get deploy,rs,pods -n kcna-lab -l app=storefront"),
+            ("Confirm the ownerReferences that link a Pod back to its ReplicaSet", "kubectl get pods -n kcna-lab -l app=storefront -o jsonpath='{.items[0].metadata.ownerReferences[0].kind}'"),
+            ("Delete a Pod and watch the ReplicaSet controller replace it (self-healing)", "kubectl delete pod -n kcna-lab -l app=storefront --field-selector=status.phase=Running --wait=false"),
+            ("Scale the Deployment up and confirm the new replica count", "kubectl scale deployment storefront -n kcna-lab --replicas=5"),
+            ("Perform a rolling update to a new image version", "kubectl set image deployment/storefront storefront=nginx:1.27-alpine -n kcna-lab"),
+            ("Watch the rollout progress and see a second ReplicaSet appear", "kubectl rollout status deployment/storefront -n kcna-lab && kubectl get rs -n kcna-lab"),
+            ("Review the revision history the Deployment keeps for you", "kubectl rollout history deployment/storefront -n kcna-lab"),
+            ("Roll back to the previous revision and confirm the image reverted", "kubectl rollout undo deployment/storefront -n kcna-lab"),
+        ],
+        test="After deleting a Pod the replica count returns to the desired number within seconds; after the rollback, kubectl describe deployment shows the original nginx:1.27 image and two ReplicaSets exist with only the original scaled up.",
+    ),
+    dict(
+        num=4, topic=1,
+        title="Control Pod Scheduling with Requests, Taints and Affinity",
+        objective="Influence where the scheduler places a Pod using resource requests, node selectors, taints, tolerations and affinity.",
+        desc="The learner works through the scheduler's filter-and-score decision: setting resource requests that make a Pod unschedulable, labelling nodes, applying taints and tolerations, and expressing node and Pod affinity rules.",
+        build="A set of Pods demonstrating successful placement, a deliberate Pending Pod, and a toleration that restores scheduling",
+        services="kube-scheduler, resource requests and limits, nodeSelector, taints and tolerations, node affinity, pod anti-affinity",
+        files=[
+            ("pod-resources.yaml", "Pod with explicit CPU/memory requests and limits."),
+            ("pod-unschedulable.yaml", "Pod requesting more memory than any node has — stays Pending."),
+            ("pod-toleration.yaml", "Pod carrying the toleration for the tainted node."),
+            ("deployment-antiaffinity.yaml", "Deployment spreading replicas with pod anti-affinity."),
+        ],
+        steps=[
+            ("Inspect what capacity the node advertises and what is already requested", "kubectl describe node minikube | grep -A8 'Allocated resources'"),
+            ("Deploy a Pod with explicit requests and limits and confirm placement", "kubectl apply -f pod-resources.yaml && kubectl get pod resources-demo -n kcna-lab -o wide"),
+            ("Deploy a Pod that requests more memory than the node has", "kubectl apply -f pod-unschedulable.yaml"),
+            ("Read the scheduler's own explanation of why the Pod is Pending", "kubectl describe pod unschedulable-demo -n kcna-lab | grep -A5 Events"),
+            ("Label the node so a Pod can target it with a nodeSelector", "kubectl label node minikube disktype=ssd --overwrite"),
+            ("Taint the node so that only tolerating Pods may be scheduled onto it", "kubectl taint node minikube workload=restricted:NoSchedule --overwrite"),
+            ("Deploy a Pod carrying the matching toleration and confirm it schedules", "kubectl apply -f pod-toleration.yaml && kubectl get pod toleration-demo -n kcna-lab -o wide"),
+            ("Deploy a Deployment using pod anti-affinity to spread replicas apart", "kubectl apply -f deployment-antiaffinity.yaml"),
+            ("Observe how anti-affinity affects placement on a single-node cluster", "kubectl get pods -n kcna-lab -l app=spread -o wide"),
+            ("Remove the taint to restore normal scheduling before the next lab", "kubectl taint node minikube workload=restricted:NoSchedule-"),
+        ],
+        test="unschedulable-demo stays Pending with a FailedScheduling event naming Insufficient memory, while toleration-demo schedules successfully onto the tainted node — proving the filter stage of the scheduler.",
+    ),
+]
