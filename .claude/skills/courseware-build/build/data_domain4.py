@@ -30,6 +30,11 @@ DOMAIN4 = [
             ("Compute the 95th-percentile latency from the histogram buckets", "curl -s --data-urlencode 'query=histogram_quantile(0.95, rate(request_duration_seconds_bucket[5m]))' http://localhost:9090/api/v1/query"),
         ],
         test="The Prometheus targets API reports health=up for every job, and the PromQL queries return numeric values for order throughput and 95th-percentile latency.",
+        troubleshoot=[
+            ("Prometheus targets are down","Check the RBAC was applied and the scrape config namespace is kcna-lab."),
+            ("Port-forward drops","Re-run kubectl port-forward; it does not survive a Pod restart."),
+            ("PromQL returns empty","Give it two scrape intervals (30s) before the rate() window has data."),
+        ],
     ),
     dict(
         num=13, topic=4,
@@ -58,5 +63,10 @@ DOMAIN4 = [
             ("Record your costed right-sizing recommendation with the evidence", "cat rightsizing-analysis.md"),
         ],
         test="The HighErrorRate alert reaches state=firing in the Prometheus alerts API after the error burst, and your rightsizing-analysis.md names the two most over-provisioned namespaces with the monthly saving each change would deliver.",
+        troubleshoot=[
+            ("Alert never fires","Rules load on restart: kubectl rollout restart deploy/prometheus -n kcna-lab."),
+            ("kubectl top has no data","metrics-server again — enable it and wait for the first scrape."),
+            ("Alert fires immediately","Check the for: duration; it must stay true for the whole window."),
+        ],
     ),
 ]

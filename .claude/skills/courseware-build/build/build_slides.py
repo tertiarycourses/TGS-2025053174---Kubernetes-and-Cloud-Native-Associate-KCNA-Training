@@ -673,11 +673,12 @@ trainer_slide("YOUR TRAINER",C.TRAINER,"Principal Trainer\nTertiary Infotech Aca
   ("Delivers","WSQ courses on Kubernetes, cloud architecture, DevOps, data science and applied AI."),
   ("Founder","Founder and lead instructor at Tertiary Infotech / Tertiary Courses.")],
  initials="AA",accent=BLUE)
-content("Let's Know Each Other",[
- "Your name, organisation and role.",
- "Your experience with Linux, containers or Docker (if any).",
- "Whether your organisation already runs Kubernetes — and who operates it.",
- "What you would like to deploy or operate on Kubernetes after this course."],kicker="ICE-BREAKER")
+tile_grid("Let's Know Each Other",[
+ ("Who you are","Your name, your organisation and your role."),
+ ("Your background","Your experience with Linux, containers or Docker, if any."),
+ ("Kubernetes at work","Whether your organisation already runs Kubernetes — and who operates it."),
+ ("Your goal","What you would like to deploy or operate on Kubernetes after this course.")],
+ kicker="ICE-BREAKER",cols=2,size=15)
 tile_grid("Ground Rules",[
  "Set your mobile phone to silent mode.","Participate actively — no question is too small.",
  "Mutual respect: agree to disagree.","One conversation at a time.",
@@ -1063,7 +1064,8 @@ for t in C.TOPICS:
             steps_slide(a["title"], ch, kicker=f"LAB {a['num']} · PROCEDURE",
                         part=(f"Part {ci+1}/{len(chunks)}" if len(chunks)>1 else None),
                         start=ci*4+1)
-        test_slide(a["title"], a["test"], kicker=f"LAB {a['num']} · VERIFY")
+        test_slide(a["title"], a["test"], kicker=f"LAB {a['num']} · VERIFY",
+                   troubleshoot=a.get("troubleshoot"))
     content(f"Recap — {t['title']}",
             ["You can now: "+a["objective"] for a in {x["objective"]:x for x in acts}.values()][:6],
             kicker="TOPIC RECAP", size=17)

@@ -31,6 +31,11 @@ DOMAIN5 = [
             ("Measure the actual traffic split, then promote or abort the canary", "kubectl scale deploy app-canary -n kcna-lab --replicas=10 && kubectl scale deploy app-stable -n kcna-lab --replicas=0"),
         ],
         test="uptime.log records zero failed requests across the rolling update, the broken rollout is detected and reversed by kubectl rollout undo, and the canary Service lists endpoints from both Deployments before promotion.",
+        troubleshoot=[
+            ("uptime.log shows failures","maxUnavailable must be 0 AND a readiness probe must be set."),
+            ("Broken rollout never fails","Set progressDeadlineSeconds so it gives up instead of hanging."),
+            ("Canary gets no traffic","Both Deployments must carry the shared label the Service selects on."),
+        ],
     ),
     dict(
         num=15, topic=5,
@@ -62,6 +67,11 @@ DOMAIN5 = [
             ("Compare the two approaches and record which suits your blueprint", "diff <(kubectl kustomize kustomize/overlays/dev) <(kubectl kustomize kustomize/overlays/prod) | head -20"),
         ],
         test="helm list shows the webapp release at revision 3 after the rollback, and the dev and prod Kustomize overlays render 1 and 5 replicas respectively from the same base.",
+        troubleshoot=[
+            ("helm lint fails","Run it against the chart directory, not a template file."),
+            ("Release already exists","Upgrade instead of install, or helm uninstall webapp first."),
+            ("Kustomize build errors","Check the overlay's resources path actually points at ../../base."),
+        ],
     ),
     dict(
         num=16, topic=5,
@@ -91,5 +101,10 @@ DOMAIN5 = [
             ("Conduct the system review against the SLOs and record the adaptations", "column -s, -t slo-targets.csv && cat system-review-report.md"),
         ],
         test="After the manual scale to 7, the reconciliation loop restores the replica count declared in Git; after committing replicas: 4, the same loop rolls the change out — and your system-review-report.md lists at least three evidence-backed adaptations against the breached SLOs.",
+        troubleshoot=[
+            ("kubectl diff exits non-zero","That is expected — a non-zero exit means drift was found."),
+            ("Reconcile does not revert","Run it from the lab folder so gitops-repo/manifests resolves."),
+            ("git commit rejected","Set an identity: git config user.email and user.name in the repo."),
+        ],
     ),
 ]

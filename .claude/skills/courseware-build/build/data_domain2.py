@@ -29,6 +29,11 @@ DOMAIN2 = [
             ("Confirm which CRI runtime the node uses to run containers", "kubectl get node minikube -o jsonpath='{.status.nodeInfo.containerRuntimeVersion}'"),
         ],
         test="curl http://localhost:8080/inventory returns the 12 mock SKUs, and the node's containerRuntimeVersion reports containerd (or cri-o), confirming Kubernetes runs OCI images through the CRI.",
+        troubleshoot=[
+            ("docker build fails","Run it from the lab folder so Dockerfile and app.py are in the build context."),
+            ("Port 8080 already in use","Stop the other container: docker rm -f inv, or publish a different host port."),
+            ("Image not found in cluster","Side-load it: minikube image load inventory-api:1.0."),
+        ],
     ),
     dict(
         num=6, topic=2,
@@ -56,6 +61,11 @@ DOMAIN2 = [
             ("Test the host-based route through the ingress controller", "curl -s -H 'Host: inventory.kcna.local' http://$(minikube ip)/inventory | head -10"),
         ],
         test="The curl-test Pod resolves inventory.kcna-lab.svc.cluster.local and returns inventory JSON, and the same data is returned through the Ingress using the Host header — proving discovery works internally and externally.",
+        troubleshoot=[
+            ("Service has no endpoints","The selector does not match the Pod labels — the most common Service bug."),
+            ("Ingress returns 404","Enable the controller: minikube addons enable ingress, then wait for it to be Ready."),
+            ("Host routing fails","Pass the header: curl -H 'Host: inventory.kcna.local' http://$(minikube ip)/."),
+        ],
     ),
     dict(
         num=7, topic=2,
@@ -85,6 +95,11 @@ DOMAIN2 = [
             ("Allow only the frontend to reach the API, then re-test connectivity", "kubectl apply -f networkpolicy-allow-frontend.yaml"),
         ],
         test="auth can-i returns yes for list pods and no for delete pods and for kube-system; after the default-deny policy an unlabelled Pod cannot reach the inventory Service, while a Pod labelled app=frontend can.",
+        troubleshoot=[
+            ("auth can-i always says yes","You are testing as yourself. Add --as=system:serviceaccount:kcna-lab:inventory-reader."),
+            ("Secret value looks garbled","It is base64. Decode it: kubectl get secret db-credentials -o jsonpath='{.data.password}' | base64 -d."),
+            ("NetworkPolicy has no effect","The CNI must enforce policy. On minikube start with --cni=calico."),
+        ],
     ),
     dict(
         num=8, topic=2,
@@ -113,5 +128,10 @@ DOMAIN2 = [
             ("Resolve a single replica by its stable DNS name", "kubectl run dns-test -n kcna-lab --rm -it --image=busybox:1.36 --restart=Never -- nslookup database-0.database.kcna-lab.svc.cluster.local"),
         ],
         test="The order records survive deleting and recreating the Pod, and the StatefulSet produces database-0/1/2 each with its own PVC, with database-0 resolvable by its stable DNS name.",
+        troubleshoot=[
+            ("PVC stays Pending","No default StorageClass. Check kubectl get storageclass."),
+            ("Data lost after delete","You deleted the PVC, not just the Pod. The volume follows the claim."),
+            ("StatefulSet Pods stuck","They start in order — Pod 0 must be Ready before Pod 1 is created."),
+        ],
     ),
 ]

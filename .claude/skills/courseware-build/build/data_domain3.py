@@ -30,6 +30,11 @@ DOMAIN3 = [
             ("Complete scaling-observations.md with your replica-count timeline", "kubectl get hpa cpu-load -n kcna-lab"),
         ],
         test="kubectl get hpa shows TARGETS rising well above 50% and REPLICAS increasing from 1 towards 10 under load, then returning to 1 after the 5-minute scale-down stabilisation window.",
+        troubleshoot=[
+            ("HPA shows <unknown>","metrics-server is not ready: minikube addons enable metrics-server, then wait 60s."),
+            ("No scale-up under load","The Deployment needs a CPU request — the HPA has no denominator without it."),
+            ("Scale-down seems stuck","That is the 300s stabilisation window. Wait it out."),
+        ],
     ),
     dict(
         num=10, topic=3,
@@ -58,6 +63,11 @@ DOMAIN3 = [
             ("Complete blueprint-template.md documenting components, interfaces and NFRs", "cat blueprint-template.md"),
         ],
         test="The API container restarts automatically after the health file is removed (RESTARTS increments and a Liveness probe failed event is logged), and kubectl get pdb reports ALLOWED DISRUPTIONS consistent with minAvailable: 2.",
+        troubleshoot=[
+            ("Container never restarts","The liveness probe path still returns 200. Confirm you removed the health file."),
+            ("Pod Running but not Ready","That is the readiness probe doing its job — check the probe path and port."),
+            ("PDB shows 0 allowed","Fewer healthy Pods than minAvailable. Scale up before draining."),
+        ],
     ),
     dict(
         num=11, topic=3,
@@ -85,5 +95,10 @@ DOMAIN3 = [
             ("Complete cncf-selection.csv and standards-matrix.md for your blueprint", "cat cncf-selection.csv"),
         ],
         test="Your standards-matrix.md names the actual CRI, CNI and CSI implementations found in this cluster, and the scale-to-zero Deployment reports 0/0 replicas when idle and 3/3 after scaling back up.",
+        troubleshoot=[
+            ("No CNI pod listed","minikube may use kindnet. Widen the grep or check kubectl get pods -n kube-system."),
+            ("Scale to zero rejected","Some controllers block 0. Use kubectl scale --replicas=0 on the Deployment itself."),
+            ("Cold start feels slow","That is the trade-off being taught — the image pull dominates the first start."),
+        ],
     ),
 ]

@@ -30,6 +30,11 @@ DOMAIN1 = [
             ("Complete architecture-inventory.md, recording each component and its role", "bash cluster-info.sh > my-cluster-inventory.txt"),
         ],
         test="kubectl get nodes shows STATUS=Ready, kubectl get pods -n kube-system shows kube-apiserver, etcd, kube-scheduler, kube-controller-manager and kube-proxy all Running, and your architecture-inventory.md names the role of each.",
+        troubleshoot=[
+            ("minikube start fails","Give Docker more resources, then: minikube delete && minikube start --cpus=2 --memory=4096."),
+            ("Node stays NotReady","The CNI is still starting. Wait 60s, then kubectl get pods -n kube-system."),
+            ("kubectl cannot connect","The context is wrong: kubectl config use-context minikube."),
+        ],
     ),
     dict(
         num=2, topic=1,
@@ -55,6 +60,11 @@ DOMAIN1 = [
             ("Clean up the proxy process when you are finished", "kill %1"),
         ],
         test="curl against /api/v1/namespaces/kcna-lab/pods/nginx returns the same object that kubectl get pod prints, confirming kubectl is only a client of the API server.",
+        troubleshoot=[
+            ("Namespace not found","Apply it first: kubectl apply -f namespace.yaml."),
+            ("curl to the proxy refused","kubectl proxy is not running. Start it and keep that shell open."),
+            ("explain returns nothing","Check the resource path spelling: kubectl explain pod.spec.containers."),
+        ],
     ),
     dict(
         num=3, topic=1,
@@ -80,6 +90,11 @@ DOMAIN1 = [
             ("Roll back to the previous revision and confirm the image reverted", "kubectl rollout undo deployment/storefront -n kcna-lab"),
         ],
         test="After deleting a Pod the replica count returns to the desired number within seconds; after the rollback, kubectl describe deployment shows the original nginx:1.27 image and two ReplicaSets exist with only the original scaled up.",
+        troubleshoot=[
+            ("Pods never become Ready","Read the events: kubectl describe pod -n kcna-lab -l app=storefront."),
+            ("Deleted Pod not replaced","You deleted the Deployment, not the Pod. Re-apply the manifest."),
+            ("Rollback changes nothing","Only one revision exists. Check kubectl rollout history first."),
+        ],
     ),
     dict(
         num=4, topic=1,
@@ -107,5 +122,10 @@ DOMAIN1 = [
             ("Remove the taint to restore normal scheduling before the next lab", "kubectl taint node minikube workload=restricted:NoSchedule-"),
         ],
         test="unschedulable-demo stays Pending with a FailedScheduling event naming Insufficient memory, while toleration-demo schedules successfully onto the tainted node — proving the filter stage of the scheduler.",
+        troubleshoot=[
+            ("Pod stuck in Pending","Expected for unschedulable-demo. Read the FailedScheduling event."),
+            ("Toleration Pod also Pending","The node label is missing: kubectl label node minikube disktype=ssd."),
+            ("Taint will not clear","The trailing minus removes it: kubectl taint node minikube workload=restricted:NoSchedule-."),
+        ],
     ),
 ]

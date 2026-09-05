@@ -259,6 +259,11 @@ prodoc.add_toc(doc)
 def code_para(text):
     for line in text.split("\n"):
         para=doc.add_paragraph(); prodoc._shade_para(para) if hasattr(prodoc,"_shade_para") else None
+        # Hanging indent so a wrapped command continues under itself rather than
+        # resuming at column 0, which read as a separate command.
+        para.paragraph_format.left_indent=Pt(30)
+        para.paragraph_format.first_line_indent=Pt(-12)
+        para.paragraph_format.space_after=Pt(0)
         r=para.add_run(line); r.font.name="Consolas"; r.font.size=Pt(9.5); r.font.color.rgb=INKCODE
 
 for kind,*rest in B:
