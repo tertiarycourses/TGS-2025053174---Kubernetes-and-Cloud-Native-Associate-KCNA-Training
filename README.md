@@ -19,9 +19,17 @@
 
 </div>
 
+| Course detail | Information |
+|---|---|
+| Course code | `TGS-2025053174` |
+| Programme | WSQ — Solution Architecture (ICT-DIT-4004-1.1) |
+| Duration | 3 days / 24 hours |
+| Registration | [View course details and register](https://www.tertiarycourses.com.sg/wsq-kubernetes-for-beginners.html) |
+| Funding | Up to 70% WSQ course-fee funding for eligible Singapore Citizens and PRs. Eligibility, verification and prevailing terms apply. |
+
 ---
 
-## About This Course
+## About the course
 
 Kubernetes has become the standard way to run containerised software, and cloud-native skills are among the most in-demand in the industry. This beginner-friendly WSQ course takes you from first principles — what a container actually is — all the way through to autoscaling, observability and GitOps-based delivery, with **16 hands-on labs** on a local cluster you build yourself.
 
@@ -31,7 +39,7 @@ The five topics map one-to-one onto the five **CNCF Kubernetes and Cloud Native 
 
 ---
 
-## Learning Outcomes
+## Learning outcomes
 
 On completion of this course, learners will be able to:
 
@@ -45,7 +53,7 @@ On completion of this course, learners will be able to:
 
 ---
 
-## Course Topics & Labs
+## Topics covered
 
 Every lab lives in **its own folder** under [`labs/`](labs/), containing the YAML manifests, mock data and helper scripts it needs — so you can run each one end to end without writing manifests from scratch.
 
@@ -56,6 +64,29 @@ Every lab lives in **its own folder** under [`labs/`](labs/), containing the YAM
 | **3 · Cloud Native Architecture and Scalability**<br><sub>Autoscaling · serverless · governance · open standards</sub> | 16% | 9 Autoscale with the Horizontal Pod Autoscaler<br>10 Resilience: probes, PDBs, multi-tier design<br>11 Serverless, open standards and the CNCF landscape |
 | **4 · Kubernetes Monitoring and Observability**<br><sub>Telemetry · Prometheus · cost management</sub> | 8% | 12 Instrument and collect metrics with Prometheus<br>13 Golden signals, alerting and cost management |
 | **5 · Kubernetes Application Deployment and Management**<br><sub>Application delivery · GitOps · CI/CD</sub> | 8% | 14 Zero-downtime rolling updates and canaries<br>15 Package with Helm and Kustomize<br>16 GitOps, CI/CD and a structured system review |
+
+## Labs
+
+Start from the [labs index](labs/README.md). Each folder has its own README, YAML manifests, mock data and helper scripts.
+
+| # | Lab |
+|---|---|
+| 1 | [Bootstrap a Kubernetes Cluster and Explore the Architecture](labs/lab-01-bootstrap-a-kubernetes-cluster-and/) |
+| 2 | [Work with the Kubernetes API and kubectl](labs/lab-02-work-with-the-kubernetes-api/) |
+| 3 | [Deploy and Manage Pods, ReplicaSets and Deployments](labs/lab-03-deploy-and-manage-pods-replicasets/) |
+| 4 | [Control Pod Scheduling with Requests, Taints and Affinity](labs/lab-04-control-pod-scheduling-with-requests/) |
+| 5 | [Build and Run Containers with Docker and the OCI Standard](labs/lab-05-build-and-run-containers-with/) |
+| 6 | [Expose Applications with Services and Ingress](labs/lab-06-expose-applications-with-services-and/) |
+| 7 | [Secure the Cluster with RBAC, Secrets and NetworkPolicy](labs/lab-07-secure-the-cluster-with-rbac/) |
+| 8 | [Persist Data with PersistentVolumes, StatefulSets and Storage Classes](labs/lab-08-persist-data-with-persistentvolumes-statefulsets/) |
+| 9 | [Autoscale Workloads with the Horizontal Pod Autoscaler](labs/lab-09-autoscale-workloads-with-the-horizontal/) |
+| 10 | [Build Resilience with Probes, Disruption Budgets and Multi-Tier Architecture](labs/lab-10-build-resilience-with-probes-disruption/) |
+| 11 | [Explore Serverless, Open Standards and the CNCF Landscape](labs/lab-11-explore-serverless-open-standards-and/) |
+| 12 | [Instrument and Collect Metrics with Prometheus](labs/lab-12-instrument-and-collect-metrics-with/) |
+| 13 | [Apply the Golden Signals, Alerting and Cost Management](labs/lab-13-apply-the-golden-signals-alerting/) |
+| 14 | [Perform Zero-Downtime Rolling Updates and Canary Releases](labs/lab-14-perform-zero-downtime-rolling-updates/) |
+| 15 | [Package Applications with Helm and Kustomize](labs/lab-15-package-applications-with-helm-and/) |
+| 16 | [Automate Delivery with GitOps and CI/CD, and Conduct a System Review](labs/lab-16-automate-delivery-with-gitops-and/) |
 
 ---
 
@@ -99,7 +130,18 @@ Every lab lives in **its own folder** under [`labs/`](labs/), containing the YAM
         └── data_domain1..5.py   # Per-topic labs, steps and files
 ```
 
-> **Note:** the confidential `assessment/` folder (question papers and answer keys) is **not** included in this repository.
+
+## Public courseware package
+
+| File | Purpose |
+|---|---|
+| [Slide deck (PPTX)](courseware/Kubernetes%20for%20Beginners-v1.1.pptx) · [PDF](courseware/Kubernetes%20for%20Beginners-v1.1.pdf) | Trainer deck and learner slides, v1.1 |
+| [Lesson Plan (DOCX)](courseware/LP-Kubernetes%20for%20Beginners.docx) · [PDF](courseware/LP-Kubernetes%20for%20Beginners.pdf) | Three-day delivery schedule |
+| [Learner Guide (DOCX)](courseware/LG-Kubernetes%20for%20Beginners.docx) · [PDF](courseware/LG-Kubernetes%20for%20Beginners.pdf) · [Markdown](LG-Kubernetes%20for%20Beginners.md) | Detailed step-by-step guide |
+
+## Distribution boundary
+
+The confidential `assessment/` folder (question papers and answer keys) and source `reference/` material are **not** included in this repository. Learner-facing question papers are issued through the LMS; answer keys remain trainer-only.
 
 ---
 
@@ -119,7 +161,7 @@ Every lab lives in **its own folder** under [`labs/`](labs/), containing the YAM
 
 ### Funding
 
-This course is **WSQ funded and SkillsFuture Credit claimable** for eligible participants. A minimum of **75% attendance** and a **Competent** assessment result are required for funding eligibility.
+WSQ course-fee funding of **up to 70%** is available to eligible Singapore Citizens and PRs (eligibility and verification apply), and the course is SkillsFuture Credit claimable. A minimum of **75% attendance** and a **Competent** assessment result are required.
 
 👉 **[See the latest fees, funding tiers and course dates →](https://www.tertiarycourses.com.sg/wsq-kubernetes-for-beginners.html)**
 
@@ -141,7 +183,10 @@ python3 .claude/skills/courseware-build/build/build_learner_guide.py
 
 ---
 
-## Contact
+## Provider and contact
+
+Developed and delivered by **Tertiary Infotech Academy Pte Ltd** (UEN 201200696W).
+
 
 | | |
 |---|---|
